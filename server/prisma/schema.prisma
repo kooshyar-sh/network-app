@@ -1,8 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
-
 generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
@@ -10,4 +5,128 @@ generator client {
 
 datasource db {
   provider = "mysql"
+}
+
+// وضعیت فعلی هر نفر در قیف
+enum ContactStatus {
+  LISTED // فقط در لیست
+  INVITED // دعوت شده
+  PRESENTED // پرزنت شده
+  FOLLOW_UP // در حال پیگیری
+  JOINED // ورودی شبکه
+  NOT_NOW // فعلاً نه
+  REJECTED // رد کرده
+}
+
+enum InvitationResult {
+  PENDING
+  ACCEPTED
+  DECLINED
+  NO_ANSWER
+}
+
+enum MeetingResult {
+  PENDING
+  JOINED
+  NEEDS_FOLLOW_UP
+  REJECTED
+  NO_SHOW
+}
+
+model User {
+  id           String   @id @default(uuid()) @db.Char(36)
+  phone        String   @unique @db.VarChar(15)
+  passwordHash String
+  fullName     String   @db.VarChar(100)
+  inviteCode   String   @unique @db.VarChar(12)
+  sponsorId    String?  @db.Char(36)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  sponsor     User?        @relation("Sponsorship", fields: [sponsorId], references: [id])
+  downline    User[]       @relation("Sponsorship")
+  contacts    Contact[]
+  invitations Invitation[]
+  meetings    Meeting[]
+  followUps   FollowUp[]
+
+  @@index([sponsorId])
+}
+
+model Contact {
+  id        String        @id @default(uuid()) @db.Char(36)
+  ownerId   String        @db.Char(36)
+  fullName  String        @db.VarChar(100)
+  phone     String?       @db.VarChar(15)
+  job       String?       @db.VarChar(100)
+  age       Int?          @db.UnsignedTinyInt
+  relation  String?       @db.VarChar(50)
+  closeness Int           @db.UnsignedTinyInt // 1..5  (در Express اعتبارسنجی می‌شود)
+  status    ContactStatus @default(LISTED)
+  notes     String?       @db.Text
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+  deletedAt DateTime?
+
+  owner       User         @relation(fields: [ownerId], references: [id])
+  invitations Invitation[]
+  meetings    Meeting[]
+  followUps   FollowUp[]
+
+  @@unique([id, ownerId])
+  @@index([ownerId, updatedAt])
+  @@index([ownerId, status])
+}
+
+model Invitation {
+  id        String           @id @default(uuid()) @db.Char(36)
+  ownerId   String           @db.Char(36)
+  contactId String           @db.Char(36)
+  round     Int              @db.UnsignedSmallInt // شماره‌ی دور سورت
+  result    InvitationResult @default(PENDING)
+  invitedAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+  deletedAt DateTime?
+
+  owner   User    @relation(fields: [ownerId], references: [id])
+  // کلید ترکیبی: دعوت فقط برای فردِ لیست خود کاربر ثبت می‌شود
+  contact Contact @relation(fields: [contactId, ownerId], references: [id, ownerId])
+
+  @@index([ownerId, updatedAt])
+}
+
+model Meeting {
+  id          String        @id @default(uuid()) @db.Char(36)
+  ownerId     String        @db.Char(36)
+  contactId   String        @db.Char(36)
+  scheduledAt DateTime
+  result      MeetingResult @default(PENDING)
+  notes       String?       @db.Text
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  deletedAt   DateTime?
+
+  owner   User    @relation(fields: [ownerId], references: [id])
+  contact Contact @relation(fields: [contactId, ownerId], references: [id, ownerId])
+
+  @@index([ownerId, updatedAt])
+}
+
+model FollowUp {
+  id        String    @id @default(uuid()) @db.Char(36)
+  ownerId   String    @db.Char(36)
+  contactId String    @db.Char(36)
+  dueAt     DateTime
+  scenario  String?   @db.Text
+  outcome   String?   @db.Text
+  doneAt    DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  owner   User    @relation(fields: [ownerId], references: [id])
+  contact Contact @relation(fields: [contactId, ownerId], references: [id, ownerId])
+
+  @@index([ownerId, updatedAt])
+  @@index([ownerId, dueAt])
 }
