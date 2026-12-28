@@ -6,16 +6,29 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { getMe } from "@/api/me";
 import { colors, fonts } from "@/constants/theme";
 import { Contact, getContacts } from "@/features/contacts/api";
+import { getFollowUps, getMeetings } from "@/features/pipeline/api";
+import { formatDateTime, isDueToday } from "@/utils/date";
 
 export default function HomeScreen() {
   const [name, setName] = useState("");
   const [contacts, setContacts] = useState<Contact[]>([]);
+  const [tasks, setTasks] = useState<{ id: string; title: string; time: string }[]>([]);
   const [error, setError] = useState("");
 
   useFocusEffect(
     useCallback(() => {
-      Promise.all([getMe(), getContacts()])
-        .then(([me, list]) => {
+      Promise.all([getMe(), getContacts(), getMeetings(), getFollowUps()])
+        .then(([me, list, meetings, followUps]) => {
+          setTasks(
+            [
+              ...meetings
+                .filter((m) => m.result === "PENDING")
+                .map((m) => ({ id: m.id, title: `پرزنت ${m.contact.fullName}`, time: m.scheduledAt })),
+              ...followUps.map((f) => ({ id: f.id, title: `پیگیری ${f.contact.fullName}`, time: f.dueAt })),
+            ]
+              .filter((t) => isDueToday(t.time))
+              .sort((a, b) => a.time.localeCompare(b.time)),
+          );
           setName(me.fullName);
           setContacts(list);
           setError("");
@@ -81,7 +94,17 @@ export default function HomeScreen() {
 
         <View style={styles.card}>
           <Text style={styles.cardTitle}>کارهای امروز</Text>
-          <Text style={styles.muted}>بعد از ساخت پیگیری‌ها اینجا پر می‌شود</Text>
+          {tasks.length === 0 ? (
+            <Text style={styles.muted}>برای امروز کاری ثبت نشده</Text>
+          ) : (
+            tasks.map((t) => (
+              <Pressable key={t.id} style={styles.row} onPress={() => router.push("/followups")}>
+                <Ionicons name="time-outline" size={22} color={colors.primary} />
+                <Text style={styles.rowText}>{t.title}</Text>
+                <Text style={styles.muted}>{formatDateTime(t.time)}</Text>
+              </Pressable>
+            ))
+          )}
         </View>
       </ScrollView>
     </SafeAreaView>

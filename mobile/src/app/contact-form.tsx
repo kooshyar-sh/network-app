@@ -7,6 +7,7 @@ import { Button } from "@/components/button";
 import { TextField } from "@/components/text-field";
 import { colors, fonts } from "@/constants/theme";
 import { getContacts, removeContact, saveContact } from "@/features/contacts/api";
+import { ContactActions } from "@/features/pipeline/contact-actions";
 
 const emptyForm = { fullName: "", phone: "", job: "", age: "", relation: "" };
 
@@ -122,6 +123,7 @@ export default function ContactFormScreen() {
 
           {error ? <Text style={styles.error}>{error}</Text> : null}
           <Button title="ذخیره" onPress={handleSave} loading={loading} disabled={!ready || !form.fullName.trim()} />
+          {id && ready ? <ContactActions contactId={id} name={form.fullName} /> : null}
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
