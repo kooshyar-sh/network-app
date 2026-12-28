@@ -6,6 +6,7 @@ import { contactsRouter } from "./modules/contacts/contacts.routes.ts";
 import { invitationsRouter } from "./modules/invitations/invitations.routes.ts";
 import { meetingsRouter } from "./modules/meetings/meetings.routes.ts";
 import { followUpsRouter } from "./modules/followups/followups.routes.ts";
+import { leaderRequestsRouter } from "./modules/leader-requests/leader-requests.routes.ts";
 
 export const app = express();
 app.use(express.json());
@@ -21,4 +22,5 @@ app.use("/contacts", contactsRouter);
 app.use("/invitations", invitationsRouter);
 app.use("/meetings", meetingsRouter);
 app.use("/followups", followUpsRouter);
+app.use("/leader-requests", leaderRequestsRouter);
 app.use(errorHandler);

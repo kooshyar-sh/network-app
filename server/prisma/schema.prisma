@@ -49,7 +49,9 @@ model User {
   invitations Invitation[]
   meetings    Meeting[]
   followUps   FollowUp[]
-
+  role           Role            @default(USER)
+  isLeader       Boolean         @default(false)
+  leaderRequests LeaderRequest[]
   @@index([sponsorId])
 }
 
@@ -129,4 +131,34 @@ model FollowUp {
 
   @@index([ownerId, updatedAt])
   @@index([ownerId, dueAt])
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum LeaderRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model LeaderRequest {
+  id           String              @id @default(uuid()) @db.Char(36)
+  userId       String              @db.Char(36)
+  companyName  String              @db.VarChar(100)
+  marketerCode String              @db.VarChar(50)
+  rankTitle    String              @db.VarChar(50)
+  contactPhone String              @db.VarChar(15)
+  proofFile    String?             @db.VarChar(100)
+  status       LeaderRequestStatus @default(PENDING)
+  adminNote    String?             @db.VarChar(500)
+  createdAt    DateTime            @default(now())
+  reviewedAt   DateTime?
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([status, createdAt])
 }
