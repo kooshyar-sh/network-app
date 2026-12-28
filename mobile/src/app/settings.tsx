@@ -2,11 +2,12 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { router } from "expo-router";
 import * as SecureStore from "expo-secure-store";
 import { useEffect, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { TOKEN_KEY } from "@/api/client";
 import { getMe, Me } from "@/api/me";
 import { Button } from "@/components/button";
+import { cancelReminders, sendTestReminder } from "@/features/reminders";
 import { colors, fonts } from "@/constants/theme";
 
 export default function SettingsScreen() {
@@ -16,7 +17,17 @@ export default function SettingsScreen() {
     getMe().then(setMe).catch(() => {});
   }, []);
 
+  async function testReminder() {
+    try {
+      await sendTestReminder();
+      Alert.alert("ثبت شد", "تا ۱۰ ثانیه‌ی دیگر اعلان می‌آید");
+    } catch (e) {
+      Alert.alert("خطا", e instanceof Error ? e.message : "خطای ناشناخته");
+    }
+  }
+
   async function logout() {
+    await cancelReminders();
     await SecureStore.deleteItemAsync(TOKEN_KEY);
     router.dismissAll();
     router.replace("/login");
@@ -35,10 +46,11 @@ export default function SettingsScreen() {
         <View style={styles.card}>
           <Text style={styles.name}>{me.fullName}</Text>
           <Text style={styles.text}>{me.phone}</Text>
-          <Text style={styles.text} selectable>کد معرف: {me.inviteCode}</Text>
+          <Text style={styles.text} selectable>کد دعوت: {me.inviteCode}</Text>
         </View>
       ) : null}
 
+      <Button title="آزمایش یادآور" onPress={testReminder} />
       <Button title="خروج از حساب" onPress={logout} />
     </SafeAreaView>
   );

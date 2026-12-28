@@ -8,6 +8,7 @@ import {
   Invitation, Meeting, setInvitationResult, setMeetingResult,
 } from "@/features/pipeline/api";
 import { TaskCard } from "@/features/pipeline/task-card";
+import { syncReminders } from "@/features/reminders";
 import { fa, formatDateTime } from "@/utils/date";
 
 const tabs = ["دعوت‌ها", "جلسه‌ها", "پیگیری‌ها"];
@@ -28,6 +29,7 @@ export default function FollowUpsScreen() {
       setInvitations(i.filter((x) => x.result === "PENDING"));
       setMeetings(m.filter((x) => x.result === "PENDING"));
       setFollowUps(f);
+      syncReminders();
     } catch (e) {
       fail(e);
     } finally {

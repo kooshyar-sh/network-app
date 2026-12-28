@@ -6,6 +6,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Button } from "@/components/button";
 import { colors, fonts } from "@/constants/theme";
 import { createFollowUp, createMeeting } from "@/features/pipeline/api";
+import { syncReminders } from "@/features/reminders";
 import { fa, formatDay } from "@/utils/date";
 
 const hours = Array.from({ length: 16 }, (_, i) => i + 8); // ۸ تا ۲۳
@@ -48,6 +49,7 @@ export default function ScheduleScreen() {
     try {
       if (type === "meeting") await createMeeting(contactId, when.toISOString());
       else await createFollowUp(contactId, when.toISOString(), scenario);
+      syncReminders();
       router.back();
     } catch (e) {
       setError(e instanceof Error ? e.message : "خطای ناشناخته");

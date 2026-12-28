@@ -7,6 +7,7 @@ import { getMe } from "@/api/me";
 import { colors, fonts } from "@/constants/theme";
 import { Contact, getContacts } from "@/features/contacts/api";
 import { getFollowUps, getMeetings } from "@/features/pipeline/api";
+import { syncReminders } from "@/features/reminders";
 import { formatDateTime, isDueToday } from "@/utils/date";
 
 export default function HomeScreen() {
@@ -32,6 +33,7 @@ export default function HomeScreen() {
           setName(me.fullName);
           setContacts(list);
           setError("");
+          syncReminders();
         })
         .catch((e) => setError(e.message));
     }, []),
