@@ -1,0 +1,24 @@
+@import 'vazirmatn/Vazirmatn-font-face.css';
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Vazirmatn, sans-serif; background: #f8faf9; color: #0f172a; }
+main { max-width: 760px; margin: 0 auto; padding: 24px 16px; display: block; }
+h1 { font-size: 22px; color: #0f766e; }
+h2 { font-size: 17px; margin-bottom: 10px; }
+header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+nav, .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+nav { margin-bottom: 16px; }
+.card { background: #fff; border-radius: 16px; padding: 20px; margin-bottom: 12px; box-shadow: 0 2px 10px #0f172a12; }
+.login { max-width: 360px; margin: 15vh auto 0; display: flex; flex-direction: column; gap: 12px; }
+dl { display: grid; grid-template-columns: 110px 1fr; gap: 6px; margin-bottom: 14px; }
+dt, .muted { color: #64748b; }
+dd { text-align: start; }
+dd[dir='ltr'] { text-align: right; }
+input { font: inherit; padding: 12px; border: 1.5px solid #cbd5e1; border-radius: 12px; text-align: center; }
+button { font: inherit; cursor: pointer; border: 1.5px solid #0f766e; background: #0f766e; color: #fff; border-radius: 12px; padding: 8px 18px; }
+button:disabled { opacity: 0.6; cursor: default; }
+button.ghost { background: transparent; color: #0f766e; }
+button.danger { background: #b91c1c; border-color: #b91c1c; }
+.error { color: #b91c1c; margin-bottom: 8px; }
+.overlay { position: fixed; inset: 0; background: #0f172acc; display: grid; place-items: center; padding: 24px; cursor: zoom-out; }
+.overlay img { max-width: 100%; max-height: 90vh; border-radius: 8px; }
