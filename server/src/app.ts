@@ -7,8 +7,13 @@ import { invitationsRouter } from "./modules/invitations/invitations.routes.ts";
 import { meetingsRouter } from "./modules/meetings/meetings.routes.ts";
 import { followUpsRouter } from "./modules/followups/followups.routes.ts";
 import { leaderRequestsRouter } from "./modules/leader-requests/leader-requests.routes.ts";
+import cors from "cors";
+import { adminRouter } from "./modules/admin/admin.routes.ts";
+
 
 export const app = express();
+
+app.use(cors({ origin: "http://localhost:4200" }));
 app.use(express.json());
 
 app.get("/health", async (_req, res) => {
@@ -23,4 +28,5 @@ app.use("/invitations", invitationsRouter);
 app.use("/meetings", meetingsRouter);
 app.use("/followups", followUpsRouter);
 app.use("/leader-requests", leaderRequestsRouter);
+app.use("/admin", adminRouter);
 app.use(errorHandler);

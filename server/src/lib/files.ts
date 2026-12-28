@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, writeFile, unlink } from "node:fs/promises";
 import path from "node:path";
 import { HttpError } from "./http-error.ts";
 
@@ -21,4 +21,8 @@ export async function saveImage(data: Buffer) {
   await mkdir(UPLOAD_DIR, { recursive: true });
   await writeFile(path.join(UPLOAD_DIR, name), data);
   return name;
+}
+
+export async function deleteImage(name: string) {
+  await unlink(path.join(UPLOAD_DIR, name)).catch((err) => console.error(err));
 }
