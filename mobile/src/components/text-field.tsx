@@ -16,10 +16,10 @@ export function TextField({ label, icon, isPassword, ...inputProps }: Props) {
   return (
     <View style={styles.wrapper}>
       <Text style={styles.label}>{label}</Text>
-      <View style={[styles.field, focused && styles.focused]}>
+      <View style={[styles.field, inputProps.multiline && styles.tall, focused && styles.focused]}>
         <Ionicons name={icon} size={20} color={colors.muted} />
         <TextInput
-          style={styles.input}
+          style={[styles.input, inputProps.multiline && styles.tallInput]}
           placeholderTextColor={colors.border}
           secureTextEntry={isPassword && !visible}
           autoCapitalize={isPassword ? "none" : undefined}
@@ -60,6 +60,9 @@ const styles = StyleSheet.create({
     height: 54,
   },
   focused: { borderColor: colors.primary },
+  // حالت چندخطی برای متن‌های بلند
+  tall: { height: 180, alignItems: "flex-start", paddingVertical: 10 },
+  tallInput: { height: "100%", textAlign: "auto", textAlignVertical: "top" },
   input: {
     flex: 1,
     fontFamily: fonts.regular,
