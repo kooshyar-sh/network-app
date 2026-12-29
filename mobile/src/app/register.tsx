@@ -66,6 +66,9 @@ export default function RegisterScreen() {
         value={form.inviteCode}
         onChangeText={setField("inviteCode")}
       />
+      <Text style={styles.hint}>
+        معرف و بالادستی‌هایت آمار فعالیتت را می‌بینند، نه اسم و شماره‌ی افراد لیستت را.
+      </Text>
       {error ? <Text style={styles.error}>{error}</Text> : null}
       <Button
         title="ثبت‌نام"
@@ -82,5 +85,6 @@ export default function RegisterScreen() {
 
 const styles = StyleSheet.create({
   error: { fontFamily: fonts.regular, color: colors.danger, textAlign: "center" },
+  hint: { fontFamily: fonts.regular, fontSize: 11, color: colors.muted, textAlign: "center" },
   link: { fontFamily: fonts.bold, color: colors.primary, textAlign: "center", marginTop: 12 },
 });

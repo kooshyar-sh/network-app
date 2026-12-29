@@ -31,7 +31,7 @@ export function SponsorCard() {
 
   // ثبت معرف برگشت‌پذیر نیست، پس تأیید می‌گیریم
   const confirm = () =>
-    Alert.alert("ثبت معرف", "معرف فقط یک بار ثبت می‌شود و قابل تغییر نیست. ادامه می‌دهی؟", [
+    Alert.alert("ثبت معرف", "معرف و بالادستی‌هایت آمار فعالیتت را می‌بینند، نه اسم و شماره‌ی افراد لیستت را. معرف فقط یک بار ثبت می‌شود و قابل تغییر نیست. ادامه می‌دهی؟", [
       { text: "انصراف", style: "cancel" },
       { text: "ثبت", onPress: save },
     ]);
@@ -44,7 +44,7 @@ export function SponsorCard() {
         <Text style={styles.text}>معرف شما: {sponsor.fullName}</Text>
       ) : (
         <>
-          <TextField label="کد معرف داری؟" icon="people-outline" autoCapitalize="none" maxLength={12} value={code} onChangeText={setCode} />
+          <TextField label="کد معرف داری؟" icon="people-outline" autoCapitalize="characters" maxLength={12} value={code} onChangeText={setCode} />
           <Button title="ثبت معرف" onPress={confirm} loading={loading} disabled={!code.trim()} />
         </>
       )}

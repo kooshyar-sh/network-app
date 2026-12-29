@@ -1,0 +1,31 @@
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { colors, fonts } from "@/constants/theme";
+
+type Props<T extends string> = {
+  options: { value: T; title: string }[];
+  value: T;
+  onChange: (value: T) => void;
+};
+
+export function Segmented<T extends string>({ options, value, onChange }: Props<T>) {
+  return (
+    <View style={styles.row}>
+      {options.map((option) => {
+        const active = option.value === value;
+        return (
+          <Pressable key={option.value} style={[styles.item, active && styles.active]} onPress={() => onChange(option.value)}>
+            <Text style={[styles.text, active && styles.activeText]}>{option.title}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  row: { flexDirection: "row", gap: 8, paddingHorizontal: 16 },
+  item: { flex: 1, paddingVertical: 10, borderRadius: 12, borderWidth: 1.5, borderColor: colors.border, alignItems: "center" },
+  active: { backgroundColor: colors.primary, borderColor: colors.primary },
+  text: { fontFamily: fonts.bold, fontSize: 13, color: colors.muted },
+  activeText: { color: "#FFFFFF" },
+});
