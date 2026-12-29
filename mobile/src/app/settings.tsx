@@ -46,10 +46,14 @@ export default function SettingsScreen() {
         <View style={styles.card}>
           <Text style={styles.name}>{me.fullName}</Text>
           <Text style={styles.text}>{me.phone}</Text>
-          <Text style={styles.text} selectable>کد دعوت: {me.inviteCode}</Text>
+          <Text style={styles.text} selectable>کد معرف: {me.inviteCode}</Text>
         </View>
       ) : null}
 
+      <Button
+        title={me?.isLeader ? "✅ لیدر تأیید شده" : "درخواست پنل لیدری"}
+        onPress={() => router.push("/leader-request")}
+      />
       <Button title="آزمایش یادآور" onPress={testReminder} />
       <Button title="خروج از حساب" onPress={logout} />
     </SafeAreaView>

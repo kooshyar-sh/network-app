@@ -5,8 +5,10 @@ export const TOKEN_KEY = "token";
 
 export async function api<T>(path: string, options: RequestInit = {}): Promise<T> {
   const token = await SecureStore.getItemAsync(TOKEN_KEY);
+  // برای آپلود فایل، هدر Content-Type را خود fetch می‌سازد
+  const isUpload = options.body instanceof FormData;
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 10000);
+  const timer = setTimeout(() => controller.abort(), isUpload ? 60000 : 10000);
 
   let res: Response;
   try {
@@ -14,7 +16,7 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
       ...options,
       signal: controller.signal,
       headers: {
-        "Content-Type": "application/json",
+        ...(isUpload ? {} : { "Content-Type": "application/json" }),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
     });
