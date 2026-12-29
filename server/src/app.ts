@@ -12,7 +12,7 @@ import { adminRouter } from "./modules/admin/admin.routes.ts";
 import { leaderContentRouter } from "./modules/leader-content/leader-content.routes.ts";
 import { libraryRouter } from "./modules/library/library.routes.ts";
 import { sponsorRouter } from "./modules/sponsor/sponsor.routes.ts";
-
+import { teamRouter } from "./modules/team/team.routes.ts";
 
 export const app = express();
 
@@ -35,4 +35,5 @@ app.use("/admin", adminRouter);
 app.use("/leader", leaderContentRouter);
 app.use("/library", libraryRouter);
 app.use("/sponsor", sponsorRouter);
+app.use("/team", teamRouter);
 app.use(errorHandler);

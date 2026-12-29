@@ -52,9 +52,11 @@ model User {
   role           Role            @default(USER)
   isLeader       Boolean         @default(false)
   leaderRequests LeaderRequest[]
-    trainings        Training[]
+  trainings        Training[]
   trainingProgress TrainingProgress[]
   objections       Objection[]
+  createdTasks     TeamTask[]
+  taskAssignments  TaskAssignee[]
   @@index([sponsorId])
 }
 
@@ -205,4 +207,32 @@ model Objection {
   author User @relation(fields: [authorId], references: [id])
 
   @@index([authorId])
+}
+
+model TeamTask {
+  id          String    @id @default(uuid()) @db.Char(36)
+  creatorId   String    @db.Char(36)
+  title       String    @db.VarChar(150)
+  description String?   @db.Text
+  dueAt       DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  deletedAt   DateTime?
+
+  creator   User           @relation(fields: [creatorId], references: [id])
+  assignees TaskAssignee[]
+
+  @@index([creatorId, createdAt])
+}
+
+model TaskAssignee {
+  taskId String    @db.Char(36)
+  userId String    @db.Char(36)
+  doneAt DateTime?
+
+  task TeamTask @relation(fields: [taskId], references: [id])
+  user User     @relation(fields: [userId], references: [id])
+
+  @@id([taskId, userId])
+  @@index([userId])
 }
