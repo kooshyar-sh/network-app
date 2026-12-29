@@ -1,25 +1,29 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { getMe } from "@/api/me";
 import { colors, fonts } from "@/constants/theme";
 import { Contact, getContacts } from "@/features/contacts/api";
 import { getFollowUps, getMeetings } from "@/features/pipeline/api";
 import { syncReminders } from "@/features/reminders";
+import { getMyTasks, MyTask, setTaskDone } from "@/features/team/api";
+import { MyTaskCard } from "@/features/team/task-cards";
 import { formatDateTime, isDueToday } from "@/utils/date";
 
 export default function HomeScreen() {
   const [name, setName] = useState("");
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [tasks, setTasks] = useState<{ id: string; title: string; time: string }[]>([]);
+  const [teamTasks, setTeamTasks] = useState<MyTask[]>([]);
   const [error, setError] = useState("");
 
   useFocusEffect(
     useCallback(() => {
-      Promise.all([getMe(), getContacts(), getMeetings(), getFollowUps()])
-        .then(([me, list, meetings, followUps]) => {
+      Promise.all([getMe(), getContacts(), getMeetings(), getFollowUps(), getMyTasks()])
+        .then(([me, list, meetings, followUps, myTasks]) => {
+          setTeamTasks(myTasks);
           setTasks(
             [
               ...meetings
@@ -38,6 +42,18 @@ export default function HomeScreen() {
         .catch((e) => setError(e.message));
     }, []),
   );
+
+  // انجام‌نشده‌هایی که مهلتشان امروز یا گذشته است، یا مهلت ندارند
+  const dueTasks = teamTasks.filter((t) => !t.doneAt && (!t.dueAt || isDueToday(t.dueAt)));
+
+  async function completeTask(id: string) {
+    try {
+      await setTaskDone(id, true);
+      setTeamTasks((list) => list.map((t) => (t.id === id ? { ...t, doneAt: new Date().toISOString() } : t)));
+    } catch (e) {
+      Alert.alert("ثبت نشد", e instanceof Error ? e.message : "خطای ناشناخته");
+    }
+  }
 
   const count = (...statuses: Contact["status"][]) =>
     contacts.filter((c) => statuses.includes(c.status)).length;
@@ -93,6 +109,16 @@ export default function HomeScreen() {
             ))
           )}
         </View>
+
+        {/* فقط وقتی وظیفه‌ای باز است نشان داده می‌شود */}
+        {dueTasks.length > 0 && (
+          <View style={styles.card}>
+            <Text style={styles.cardTitle}>وظایف تیم ({dueTasks.length.toLocaleString("fa-IR")})</Text>
+            {dueTasks.map((task) => (
+              <MyTaskCard key={task.id} task={task} onToggle={() => completeTask(task.id)} />
+            ))}
+          </View>
+        )}
 
         <View style={styles.card}>
           <Text style={styles.cardTitle}>کارهای امروز</Text>
