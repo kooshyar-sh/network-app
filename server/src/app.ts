@@ -11,6 +11,8 @@ import cors from "cors";
 import { adminRouter } from "./modules/admin/admin.routes.ts";
 import { leaderContentRouter } from "./modules/leader-content/leader-content.routes.ts";
 import { libraryRouter } from "./modules/library/library.routes.ts";
+import { sponsorRouter } from "./modules/sponsor/sponsor.routes.ts";
+
 
 export const app = express();
 
@@ -32,4 +34,5 @@ app.use("/leader-requests", leaderRequestsRouter);
 app.use("/admin", adminRouter);
 app.use("/leader", leaderContentRouter);
 app.use("/library", libraryRouter);
+app.use("/sponsor", sponsorRouter);
 app.use(errorHandler);
