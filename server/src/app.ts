@@ -9,7 +9,7 @@ import { followUpsRouter } from "./modules/followups/followups.routes.ts";
 import { leaderRequestsRouter } from "./modules/leader-requests/leader-requests.routes.ts";
 import cors from "cors";
 import { adminRouter } from "./modules/admin/admin.routes.ts";
-
+import { leaderContentRouter } from "./modules/leader-content/leader-content.routes.ts";
 
 export const app = express();
 
@@ -29,4 +29,5 @@ app.use("/meetings", meetingsRouter);
 app.use("/followups", followUpsRouter);
 app.use("/leader-requests", leaderRequestsRouter);
 app.use("/admin", adminRouter);
+app.use("/leader", leaderContentRouter);
 app.use(errorHandler);
