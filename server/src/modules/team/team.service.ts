@@ -24,7 +24,13 @@ export async function getDownline(userId: string) {
       where: { sponsorId: { in: parentIds } },
       orderBy: { createdAt: "asc" },
       // فقط همین فیلدها؛ رمز و شماره هرگز خوانده نمی‌شوند
-      select: { id: true, fullName: true, sponsorId: true, isLeader: true, createdAt: true },
+      select: {
+        id: true,
+        fullName: true,
+        sponsorId: true,
+        isLeader: true,
+        createdAt: true,
+      },
     });
 
     parentIds = [];
@@ -41,14 +47,20 @@ export async function getDownline(userId: string) {
 // از عضو رو به بالا می‌رویم؛ اگر به من رسیدیم، زیرمجموعه‌ی من است
 async function findInDownline(userId: string, memberId: string) {
   const select = { fullName: true, sponsorId: true, createdAt: true } as const;
-  const member = await prisma.user.findUnique({ where: { id: memberId }, select });
+  const member = await prisma.user.findUnique({
+    where: { id: memberId },
+    select,
+  });
 
   const visited = new Set([memberId]);
   let nextId = member?.sponsorId;
   while (nextId && !visited.has(nextId)) {
     if (nextId === userId) return member!;
     visited.add(nextId);
-    const parent = await prisma.user.findUnique({ where: { id: nextId }, select: { sponsorId: true } });
+    const parent = await prisma.user.findUnique({
+      where: { id: nextId },
+      select: { sponsorId: true },
+    });
     nextId = parent?.sponsorId;
   }
   // عمداً 404 تا معلوم نشود چنین کاربری هست یا نه
@@ -63,17 +75,23 @@ async function getLastActivity(memberId: string) {
     select: { updatedAt: true },
   } as const;
 
-  const [contact, invitation, meeting, followUp, progress] = await Promise.all([
-    prisma.contact.findFirst(query),
-    prisma.invitation.findFirst(query),
-    prisma.meeting.findFirst(query),
-    prisma.followUp.findFirst(query),
-    prisma.trainingProgress.findFirst({
-      where: { userId: memberId },
-      orderBy: { completedAt: "desc" },
-      select: { completedAt: true },
-    }),
-  ]);
+  const [contact, invitation, meeting, followUp, progress, task] =
+    await Promise.all([
+      prisma.contact.findFirst(query),
+      prisma.invitation.findFirst(query),
+      prisma.meeting.findFirst(query),
+      prisma.followUp.findFirst(query),
+      prisma.trainingProgress.findFirst({
+        where: { userId: memberId },
+        orderBy: { completedAt: "desc" },
+        select: { completedAt: true },
+      }),
+      prisma.taskAssignee.findFirst({
+        where: { userId: memberId, doneAt: { not: null } },
+        orderBy: { doneAt: "desc" },
+        select: { doneAt: true },
+      }),
+    ]);
 
   const times = [
     contact?.updatedAt,
@@ -81,6 +99,7 @@ async function getLastActivity(memberId: string) {
     meeting?.updatedAt,
     followUp?.updatedAt,
     progress?.completedAt,
+    task?.doneAt,
   ].flatMap((date) => (date ? [date.getTime()] : []));
 
   return times.length ? new Date(Math.max(...times)) : null;
@@ -91,12 +110,22 @@ export async function getMemberStats(userId: string, memberId: string) {
   const own = { ownerId: memberId, deletedAt: null };
 
   // فقط تعداد می‌گیریم؛ اسم و شماره‌ی افرادِ لیست خوانده نمی‌شود
-  const [contacts, invitations, presentations, followUps, trainings, lastActivity] = await Promise.all([
+  const [
+    contacts,
+    invitations,
+    presentations,
+    followUps,
+    trainings,
+    lastActivity,
+  ] = await Promise.all([
     prisma.contact.count({ where: own }),
     prisma.invitation.count({ where: own }),
     prisma.meeting.count({
       // فقط جلسه‌هایی که واقعاً برگزار شده‌اند
-      where: { ...own, result: { in: ["JOINED", "NEEDS_FOLLOW_UP", "REJECTED"] } },
+      where: {
+        ...own,
+        result: { in: ["JOINED", "NEEDS_FOLLOW_UP", "REJECTED"] },
+      },
     }),
     prisma.followUp.count({ where: { ...own, doneAt: { not: null } } }),
     listTrainings(memberId),

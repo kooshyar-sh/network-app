@@ -13,6 +13,8 @@ import { leaderContentRouter } from "./modules/leader-content/leader-content.rou
 import { libraryRouter } from "./modules/library/library.routes.ts";
 import { sponsorRouter } from "./modules/sponsor/sponsor.routes.ts";
 import { teamRouter } from "./modules/team/team.routes.ts";
+import { myTasksRouter, teamTasksRouter } from "./modules/tasks/tasks.routes.ts";
+
 
 export const app = express();
 
@@ -36,4 +38,7 @@ app.use("/leader", leaderContentRouter);
 app.use("/library", libraryRouter);
 app.use("/sponsor", sponsorRouter);
 app.use("/team", teamRouter);
+app.use("/team/tasks", teamTasksRouter);
+app.use("/tasks", myTasksRouter);
+
 app.use(errorHandler);
