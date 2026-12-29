@@ -10,6 +10,7 @@ import { leaderRequestsRouter } from "./modules/leader-requests/leader-requests.
 import cors from "cors";
 import { adminRouter } from "./modules/admin/admin.routes.ts";
 import { leaderContentRouter } from "./modules/leader-content/leader-content.routes.ts";
+import { libraryRouter } from "./modules/library/library.routes.ts";
 
 export const app = express();
 
@@ -30,4 +31,5 @@ app.use("/followups", followUpsRouter);
 app.use("/leader-requests", leaderRequestsRouter);
 app.use("/admin", adminRouter);
 app.use("/leader", leaderContentRouter);
+app.use("/library", libraryRouter);
 app.use(errorHandler);
