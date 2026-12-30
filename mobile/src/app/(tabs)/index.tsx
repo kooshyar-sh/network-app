@@ -50,6 +50,7 @@ export default function HomeScreen() {
     try {
       await setTaskDone(id, true);
       setTeamTasks((list) => list.map((t) => (t.id === id ? { ...t, doneAt: new Date().toISOString() } : t)));
+      syncReminders();
     } catch (e) {
       Alert.alert("ثبت نشد", e instanceof Error ? e.message : "خطای ناشناخته");
     }
@@ -75,6 +76,9 @@ export default function HomeScreen() {
           <Text style={styles.muted}>سلام 👋</Text>
           <Text style={styles.name}>{name}</Text>
         </View>
+        <Pressable style={styles.iconButton} onPress={() => router.push("/notifications")} accessibilityLabel="یادآورها و اعلان‌ها">
+          <Ionicons name="alarm-outline" size={22} color={colors.text} />
+        </Pressable>
         <Pressable style={styles.iconButton} onPress={() => router.push("/settings")} accessibilityLabel="تنظیمات">
           <Ionicons name="settings-outline" size={22} color={colors.text} />
         </Pressable>
@@ -141,7 +145,7 @@ export default function HomeScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
-  header: { flexDirection: "row", alignItems: "center", paddingHorizontal: 20, paddingVertical: 12 },
+  header: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 20, paddingVertical: 12 },
   headerText: { flex: 1, alignItems: "flex-start" },
   name: { fontFamily: fonts.bold, fontSize: 20, color: colors.text },
   iconButton: { width: 44, height: 44, borderRadius: 14, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center" },

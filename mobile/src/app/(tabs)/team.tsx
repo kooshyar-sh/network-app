@@ -8,6 +8,7 @@ import { Segmented } from "@/components/segmented";
 import { colors, fonts } from "@/constants/theme";
 import { getMyTasks, getTeamTasks, getTree, Member, MyTask, removeTask, setTaskDone, TeamTask } from "@/features/team/api";
 import { Genealogy } from "@/features/team/genealogy";
+import { syncReminders } from "@/features/reminders";
 import { MyTaskCard, TeamTaskCard } from "@/features/team/task-cards";
 import { fa } from "@/utils/date";
 
@@ -33,6 +34,7 @@ export default function TeamScreen() {
       setMembers(tree);
       setMyTasks(mine);
       setTeamTasks(team);
+      syncReminders();
       setError("");
     } catch (e) {
       setError(message(e));

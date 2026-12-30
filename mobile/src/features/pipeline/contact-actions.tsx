@@ -27,8 +27,8 @@ export function ContactActions({ contactId, name }: { contactId: string; name: s
     <View style={styles.box}>
       <Text style={styles.title}>مرحله‌ی بعد</Text>
       <Button title="ثبت دعوت" onPress={handleInvite} loading={loading} />
-      <Button title="تعیین جلسه‌ی پرزنت" onPress={() => schedule("meeting")} />
-      <Button title="ثبت پیگیری" onPress={() => schedule("followup")} />
+      <Button variant="secondary" title="تعیین جلسه‌ی پرزنت" onPress={() => schedule("meeting")} />
+      <Button variant="secondary" title="ثبت پیگیری" onPress={() => schedule("followup")} />
     </View>
   );
 }

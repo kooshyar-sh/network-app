@@ -1,7 +1,9 @@
 import * as Notifications from "expo-notifications";
 import { Platform } from "react-native";
 import { getFollowUps, getMeetings } from "@/features/pipeline/api";
+import { getMyTasks } from "@/features/team/api";
 import { formatDateTime } from "@/utils/date";
+import { Alarm, loadSettings, ReminderSettings } from "./store";
 
 const CHANNEL_ID = "reminders";
 const HOUR = 60 * 60 * 1000;
@@ -17,7 +19,7 @@ Notifications.setNotificationHandler({
 });
 
 // کانال و اجازه‌ی اعلان؛ خروجی: اعلان مجاز است یا نه
-async function prepare() {
+export async function prepareNotifications() {
   let channelId: string | undefined;
   if (Platform.OS === "android") {
     try {
@@ -36,41 +38,93 @@ async function prepare() {
   return { granted, channelId };
 }
 
-function schedule(title: string, body: string, date: Date, channelId?: string) {
-  return Notifications.scheduleNotificationAsync({
-    content: { title, body },
-    trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date, channelId },
-  });
+// شناسه‌ها پیشوند دارند تا هر گروه جدا پاک و ساخته شود
+const ALARM = "alarm:";
+const SYNC = "sync:";
+
+async function cancelWhere(match: (id: string) => boolean) {
+  const all = await Notifications.getAllScheduledNotificationsAsync();
+  for (const { identifier } of all) {
+    if (match(identifier)) await Notifications.cancelScheduledNotificationAsync(identifier);
+  }
 }
 
-// همه‌ی یادآورها را از روی داده‌ی سرور دوباره می‌سازد
-async function rebuild() {
-  const { granted, channelId } = await prepare();
-  if (!granted) return;
+function alarmTrigger({ at, repeat }: Alarm, channelId?: string): Notifications.NotificationTriggerInput | null {
+  const date = new Date(at);
+  const time = { hour: date.getHours(), minute: date.getMinutes(), channelId };
+  const { DAILY, WEEKLY, DATE } = Notifications.SchedulableTriggerInputTypes;
 
-  const [meetings, followUps] = await Promise.all([getMeetings(), getFollowUps()]);
+  if (repeat === "daily") return { type: DAILY, ...time };
+  if (repeat === "weekly") return { type: WEEKLY, weekday: date.getDay() + 1, ...time }; // ۱ = یکشنبه
+  return date.getTime() > Date.now() ? { type: DATE, date, channelId } : null;
+}
+
+// یادآورهای شخصی؛ به سرور نیاز ندارند
+async function rebuildAlarms(settings: ReminderSettings, channelId?: string) {
+  await cancelWhere((id) => id.startsWith(ALARM));
+  for (const alarm of settings.alarms) {
+    const trigger = alarmTrigger(alarm, channelId);
+    if (!trigger) continue;
+    await Notifications.scheduleNotificationAsync({
+      identifier: ALARM + alarm.id,
+      content: { title: "یادآوری ⏰", body: alarm.title },
+      trigger,
+    });
+  }
+}
+
+// پرزنت، پیگیری و وظایف؛ از روی داده‌ی سرور
+async function rebuildSynced(settings: ReminderSettings, channelId?: string) {
+  const [meetings, followUps, tasks] = await Promise.all([getMeetings(), getFollowUps(), getMyTasks()]);
+
+  const taskTime = (dueAt: string) => new Date(dueAt).setHours(settings.taskHour, 0, 0, 0);
+
   const items = [
-    ...meetings
+    ...(settings.meetings ? meetings : [])
       .filter((m) => m.result === "PENDING")
       .map((m) => ({
+        id: m.id,
         title: `یک ساعت تا پرزنت ${m.contact.fullName}`,
         body: formatDateTime(m.scheduledAt),
         at: new Date(m.scheduledAt).getTime() - HOUR,
       })),
-    ...followUps.map((f) => ({
+    ...(settings.followUps ? followUps : []).map((f) => ({
+      id: f.id,
       title: `وقت پیگیری ${f.contact.fullName}`,
       body: f.scenario || formatDateTime(f.dueAt),
       at: new Date(f.dueAt).getTime(),
     })),
+    ...(settings.tasks ? tasks : [])
+      .filter((t) => !t.doneAt && t.dueAt)
+      .map((t) => ({
+        id: t.id,
+        title: "امروز مهلت وظیفه‌ی تیم است",
+        body: t.title,
+        at: taskTime(t.dueAt!),
+      })),
   ]
     .filter((item) => item.at > Date.now())
     .sort((a, b) => a.at - b.at)
-    .slice(0, 50);
+    .slice(0, 40); // گوشی تعداد محدودی اعلان زمان‌بندی‌شده نگه می‌دارد
 
-  await Notifications.cancelAllScheduledNotificationsAsync();
+  // فقط بعد از گرفتن موفق داده پاک می‌کنیم، تا بدون اینترنت چیزی از دست نرود
+  await cancelWhere((id) => !id.startsWith(ALARM));
   for (const item of items) {
-    await schedule(item.title, item.body, new Date(item.at), channelId);
+    await Notifications.scheduleNotificationAsync({
+      identifier: SYNC + item.id,
+      content: { title: item.title, body: item.body },
+      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: new Date(item.at), channelId },
+    });
   }
+}
+
+async function rebuild() {
+  const { granted, channelId } = await prepareNotifications();
+  if (!granted) return;
+
+  const settings = await loadSettings();
+  await rebuildAlarms(settings, channelId);
+  await rebuildSynced(settings, channelId);
 }
 
 let queue: Promise<void> = Promise.resolve();
@@ -84,10 +138,4 @@ export function syncReminders() {
 export async function cancelReminders() {
   await queue;
   await Notifications.cancelAllScheduledNotificationsAsync().catch(() => {});
-}
-
-export async function sendTestReminder() {
-  const { granted, channelId } = await prepare();
-  if (!granted) throw new Error("اجازه‌ی اعلان داده نشده است");
-  await schedule("هم‌شاخه 🌱", "یادآور کار می‌کند", new Date(Date.now() + 10_000), channelId);
 }
