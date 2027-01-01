@@ -16,6 +16,7 @@ enum ContactStatus {
   JOINED // ورودی شبکه
   NOT_NOW // فعلاً نه
   REJECTED // رد کرده
+  CUSTOMER // مشتری محصول
 }
 
 enum InvitationResult {
@@ -31,6 +32,7 @@ enum MeetingResult {
   NEEDS_FOLLOW_UP
   REJECTED
   NO_SHOW
+  BOUGHT
 }
 
 model User {
@@ -57,7 +59,14 @@ model User {
   objections       Objection[]
   createdTasks     TeamTask[]
   taskAssignments  TaskAssignee[]
+  purchases        Purchase[]
   @@index([sponsorId])
+}
+
+// هدف از دعوت
+enum ContactGoal {
+  BUSINESS // همکاری و ورود به تیم
+  CUSTOMER // مشتری محصول
 }
 
 model Contact {
@@ -70,6 +79,8 @@ model Contact {
   relation  String?       @db.VarChar(50)
   closeness Int           @db.UnsignedTinyInt // 1..5  (در Express اعتبارسنجی می‌شود)
   status    ContactStatus @default(LISTED)
+  goal           ContactGoal @default(BUSINESS)
+  repurchaseDays Int?        @db.UnsignedSmallInt // هر چند روز دوباره خرید می‌کند
   notes     String?       @db.Text
   createdAt DateTime      @default(now())
   updatedAt DateTime      @updatedAt
@@ -78,11 +89,13 @@ model Contact {
   owner       User         @relation(fields: [ownerId], references: [id])
   invitations Invitation[]
   meetings    Meeting[]
-  followUps   FollowUp[]
+  followUps   FollowUp[] 
+  purchases   Purchase[]
 
   @@unique([id, ownerId])
   @@index([ownerId, updatedAt])
   @@index([ownerId, status])
+  @@index([ownerId, goal])
 }
 
 model Invitation {
@@ -127,6 +140,7 @@ model FollowUp {
   scenario  String?   @db.Text
   outcome   String?   @db.Text
   doneAt    DateTime?
+  isRepurchase Boolean @default(false) // پیگیری خودکار خرید بعدی
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
   deletedAt DateTime?
@@ -235,4 +249,22 @@ model TaskAssignee {
 
   @@id([taskId, userId])
   @@index([userId])
+}
+
+model Purchase {
+  id          String    @id @default(uuid()) @db.Char(36)
+  ownerId     String    @db.Char(36)
+  contactId   String    @db.Char(36)
+  items       String    @db.VarChar(500) // چه چیزی خرید
+  amount      Int?      @db.UnsignedInt // تومان
+  purchasedAt DateTime  @default(now())
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  deletedAt   DateTime?
+
+  owner   User    @relation(fields: [ownerId], references: [id])
+  contact Contact @relation(fields: [contactId, ownerId], references: [id, ownerId])
+
+  @@index([ownerId, purchasedAt])
+  @@index([contactId, ownerId])
 }

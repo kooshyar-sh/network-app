@@ -1,12 +1,11 @@
 import type { Request, Response } from "express";
-import { z } from "zod";
-import { createContactSchema, updateContactSchema } from "./contacts.schema.ts";
+import { getId } from "../../lib/request.ts";
+import { createContactSchema, listContactsSchema, updateContactSchema } from "./contacts.schema.ts";
 import * as contactsService from "./contacts.service.ts";
 
-const getId = (req: Request) => z.uuid("شناسه معتبر نیست").parse(req.params.id);
-
-export async function list(_req: Request, res: Response) {
-  res.json(await contactsService.listContacts(res.locals.userId));
+export async function list(req: Request, res: Response) {
+  const { group } = listContactsSchema.parse(req.query);
+  res.json(await contactsService.listContacts(res.locals.userId, group));
 }
 
 export async function create(req: Request, res: Response) {

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { ContactStatus } from "../../generated/prisma/client.ts";
+import { ContactGoal, ContactStatus } from "../../generated/prisma/client.ts";
 import { phone } from "../auth/auth.schema.ts";
 
 const fields = {
@@ -10,6 +10,8 @@ const fields = {
   relation: z.string().trim().max(50).nullish(),
   closeness: z.number().int().min(1).max(5, "صمیمیت باید ۱ تا ۵ باشد"),
   notes: z.string().trim().max(2000).nullish(),
+  goal: z.enum(ContactGoal).optional(), // اگر نیاید، دیتابیس BUSINESS می‌گذارد
+  repurchaseDays: z.number().int().min(1).max(365, "دوره حداکثر ۳۶۵ روز است").nullish(),
 };
 
 export const createContactSchema = z.object({
@@ -21,5 +23,11 @@ export const updateContactSchema = z
   .object({ ...fields, status: z.enum(ContactStatus) })
   .partial();
 
+// دسته‌بندی لیست: GET /contacts?group=...
+export const listContactsSchema = z.object({
+  group: z.enum(["business", "customer", "regular"]).optional(),
+});
+
 export type CreateContactInput = z.infer<typeof createContactSchema>;
 export type UpdateContactInput = z.infer<typeof updateContactSchema>;
+export type ContactGroup = z.infer<typeof listContactsSchema>["group"];

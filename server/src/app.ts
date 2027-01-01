@@ -14,7 +14,7 @@ import { libraryRouter } from "./modules/library/library.routes.ts";
 import { sponsorRouter } from "./modules/sponsor/sponsor.routes.ts";
 import { teamRouter } from "./modules/team/team.routes.ts";
 import { myTasksRouter, teamTasksRouter } from "./modules/tasks/tasks.routes.ts";
-
+import { customersRouter, purchasesRouter } from "./modules/purchases/purchases.routes.ts";
 
 export const app = express();
 
@@ -40,5 +40,7 @@ app.use("/sponsor", sponsorRouter);
 app.use("/team", teamRouter);
 app.use("/team/tasks", teamTasksRouter);
 app.use("/tasks", myTasksRouter);
+app.use("/purchases", purchasesRouter);
+app.use("/customers", customersRouter); 
 
 app.use(errorHandler);
